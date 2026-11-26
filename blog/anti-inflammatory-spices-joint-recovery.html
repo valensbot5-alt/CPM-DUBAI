@@ -339,5 +339,24 @@ footer{text-align:center;padding:32px 24px;border-top:1px solid #d7dee3;color:va
 <footer>
   <p>&copy; 2026 KneeCare Dubai. All rights reserved.</p>
 </footer>
+<script>
+/* Lead source: the WhatsApp message carries the page name */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  var orig = a.getAttribute('data-wa-orig') || a.getAttribute('href') || '';
+  if (!/wa\.me|api\.whatsapp\.com/i.test(orig)) return;
+  a.setAttribute('data-wa-orig', orig);
+  var page = (document.title.split('|')[0].trim() || location.pathname).slice(0, 80);
+  var m = orig.match(/[?&]text=([^&#]*)/), text;
+  try { text = m ? decodeURIComponent(m[1]) + ' (page: ' + page + ')' : null; } catch (err) { text = null; }
+  if (!text) text = "Hi KneeCare Dubai, I'd like to rent a CPM machine. Page: " + page;
+  var base = orig.replace(/([?&])text=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+  a.setAttribute('href', base + (base.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent(text));
+  if (window.posthog && typeof posthog.capture === 'function') {
+    posthog.capture('kontakt_klik', { kanal: 'whatsapp', stranica: location.pathname, tekst: (a.textContent || '').trim().slice(0, 60) });
+  }
+});
+</script>
 </body>
 </html>
